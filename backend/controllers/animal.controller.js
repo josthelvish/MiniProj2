@@ -42,10 +42,17 @@ exports.update = (req, res) => {
     const errors = validationResult(req).array();
     if (errors.length > 0) return res.status(406).send(errors);
 
+    // A lista de patrocinadores ("sponsors") não é alterada por esta rota: só pelo
+    // PUT /sponsors/:id/animals, que garante as permissões (administrador) e a regra
+    // de não repetir o mesmo patrocinador no mesmo animal.
+    let changes = Object.assign({}, req.body);
+    delete changes.sponsors;
+    delete changes._id;
+
     Animal.findOneAndUpdate({
         _id: req.params.id
     }, {
-        $set: req.body
+        $set: changes
     }, {
         new: true
     }, (error, animal) => {
